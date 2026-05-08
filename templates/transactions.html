@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+{% block title %}Transactions — InvenTrack{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:24px;align-items:start;">
+
+  <!-- Transaction List -->
+  <div>
+    <div class="section-head">
+      <div class="section-title">Transaction History</div>
+      <a href="{{ url_for('export_transactions') }}" class="btn-outline-accent" style="text-decoration:none;font-size:0.82rem;">
+        <i class="fa-solid fa-file-csv me-1"></i>Export CSV
+      </a>
+    </div>
+    <div class="card-dark" style="padding:0;overflow:hidden;">
+      <table class="table-dark-custom">
+        <thead>
+          <tr><th>Product</th><th>Type</th><th>Qty</th><th>Total</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+          <tr>
+            <td style="font-weight:500;">{{ t.product_name }}</td>
+            <td><span class="badge-{{ t.type }}">{{ t.type|capitalize }}</span></td>
+            <td>{{ t.quantity }}</td>
+            <td>₹{{ "%.2f"|format(t.total_price) }}</td>
+            <td style="color:var(--muted);font-size:0.8rem;">{{ t.date[:16] }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted);">No transactions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- New Transaction Form -->
+  <div>
+    <div class="section-title" style="margin-bottom:16px;">New Transaction</div>
+    <div class="card-dark">
+      <form method="POST" action="{{ url_for('add_transaction') }}">
+        <div style="margin-bottom:16px;">
+          <label class="form-label-dark">Product</label>
+          <select name="product_id" class="form-control-dark" id="productSelect" required onchange="fetchPrice(this.value)">
+            <option value="">Select product…</option>
+            {% for p in products %}
+            <option value="{{ p.id }}">{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div id="stockInfo" style="display:none;background:rgba(108,99,255,0.08);border:1px solid rgba(108,99,255,0.2);border-radius:10px;padding:12px;margin-bottom:16px;font-size:0.82rem;">
+          <div style="color:var(--muted);">Unit Price: <strong id="unitPrice" style="color:var(--text);">—</strong></div>
+          <div style="color:var(--muted);">Available: <strong id="availQty" style="color:var(--text);">—</strong> units</div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <label class="form-label-dark">Transaction Type</label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+            <label style="cursor:pointer;">
+              <input type="radio" name="type" value="sale" style="display:none;" id="typeSale" checked/>
+              <div class="type-btn" id="btnSale" onclick="selectType('sale')"
+                   style="padding:10px;border-radius:10px;text-align:center;border:1px solid var(--accent);background:rgba(108,99,255,0.15);color:var(--accent);font-size:0.85rem;font-weight:600;cursor:pointer;">
+                <i class="fa-solid fa-arrow-up me-1"></i>Sale
+              </div>
+            </label>
+            <label style="cursor:pointer;">
+              <input type="radio" name="type" value="purchase" style="display:none;" id="typePurchase"/>
+              <div class="type-btn" id="btnPurchase" onclick="selectType('purchase')"
+                   style="padding:10px;border-radius:10px;text-align:center;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:0.85rem;font-weight:600;cursor:pointer;">
+                <i class="fa-solid fa-arrow-down me-1"></i>Purchase
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <label class="form-label-dark">Quantity</label>
+          <input type="number" name="quantity" class="form-control-dark" min="1" placeholder="Enter quantity" required id="qtyInput" oninput="calcTotal()"/>
+        </div>
+
+        <div id="totalBox" style="display:none;background:rgba(67,233,123,0.08);border:1px solid rgba(67,233,123,0.2);border-radius:10px;padding:12px;margin-bottom:20px;font-size:0.88rem;">
+          Total: <strong id="totalAmt" style="color:#43e97b;font-size:1.1rem;">₹0</strong>
+        </div>
+
+        <button type="submit" class="btn-accent" style="width:100%;">
+          <i class="fa-solid fa-check me-2"></i>Record Transaction
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentPrice = 0;
+
+function fetchPrice(pid) {
+  if (!pid) { document.getElementById('stockInfo').style.display='none'; return; }
+  fetch(`/api/product/${pid}`)
+    .then(r => r.json())
+    .then(d => {
+      currentPrice = d.price;
+      document.getElementById('unitPrice').textContent = '₹' + d.price.toFixed(2);
+      document.getElementById('availQty').textContent = d.quantity;
+      document.getElementById('stockInfo').style.display = 'block';
+      calcTotal();
+    });
+}
+
+function calcTotal() {
+  const qty = parseInt(document.getElementById('qtyInput').value) || 0;
+  if (qty > 0 && currentPrice > 0) {
+    document.getElementById('totalAmt').textContent = '₹' + (qty * currentPrice).toFixed(2);
+    document.getElementById('totalBox').style.display = 'block';
+  } else {
+    document.getElementById('totalBox').style.display = 'none';
+  }
+}
+
+function selectType(type) {
+  document.getElementById('typeSale').checked = (type === 'sale');
+  document.getElementById('typePurchase').checked = (type === 'purchase');
+  const saleBtn = document.getElementById('btnSale');
+  const purBtn  = document.getElementById('btnPurchase');
+  if (type === 'sale') {
+    saleBtn.style.borderColor = 'var(--accent)';
+    saleBtn.style.background = 'rgba(108,99,255,0.15)';
+    saleBtn.style.color = 'var(--accent)';
+    purBtn.style.borderColor = 'var(--border)';
+    purBtn.style.background = 'transparent';
+    purBtn.style.color = 'var(--muted)';
+  } else {
+    purBtn.style.borderColor = '#43e97b';
+    purBtn.style.background = 'rgba(67,233,123,0.1)';
+    purBtn.style.color = '#43e97b';
+    saleBtn.style.borderColor = 'var(--border)';
+    saleBtn.style.background = 'transparent';
+    saleBtn.style.color = 'var(--muted)';
+  }
+}
+</script>
+{% endblock %}

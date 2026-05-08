@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} Product — InvenTrack{% endblock %}
+{% block page_title %}{{ action }} Product{% endblock %}
+
+{% block content %}
+<div style="max-width:700px;">
+  <div class="card-dark">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:28px;">
+      {{ action }} Product Details
+    </div>
+
+    <form method="POST">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div>
+          <label class="form-label-dark">Product Name</label>
+          <input type="text" name="name" class="form-control-dark"
+                 value="{{ product.name if product else '' }}" placeholder="e.g. Wireless Keyboard" required/>
+        </div>
+        <div>
+          <label class="form-label-dark">SKU Code</label>
+          <input type="text" name="sku" class="form-control-dark"
+                 value="{{ product.sku if product else '' }}" placeholder="e.g. SKU-001" required/>
+        </div>
+        <div>
+          <label class="form-label-dark">Category</label>
+          <input type="text" name="category" class="form-control-dark"
+                 value="{{ product.category if product else '' }}" placeholder="e.g. Electronics" required/>
+        </div>
+        <div>
+          <label class="form-label-dark">Price (₹)</label>
+          <input type="number" step="0.01" name="price" class="form-control-dark"
+                 value="{{ product.price if product else '' }}" placeholder="0.00" required/>
+        </div>
+        <div>
+          <label class="form-label-dark">Quantity in Stock</label>
+          <input type="number" name="quantity" class="form-control-dark"
+                 value="{{ product.quantity if product else '' }}" placeholder="0" required/>
+        </div>
+        <div>
+          <label class="form-label-dark">Minimum Stock Alert</label>
+          <input type="number" name="min_stock" class="form-control-dark"
+                 value="{{ product.min_stock if product else 5 }}" placeholder="5" required/>
+        </div>
+        <div style="grid-column:span 2;">
+          <label class="form-label-dark">Description</label>
+          <textarea name="description" class="form-control-dark" rows="3"
+                    placeholder="Short product description…" style="resize:none;">{{ product.description if product else '' }}</textarea>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:14px;margin-top:28px;">
+        <button type="submit" class="btn-accent">
+          <i class="fa-solid fa-{{ 'pen' if action=='Edit' else 'plus' }} me-2"></i>{{ action }} Product
+        </button>
+        <a href="{{ url_for('products') }}" class="btn-outline-accent" style="text-decoration:none;">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Products — InvenTrack{% endblock %}
+{% block page_title %}Products{% endblock %}
+
+{% block content %}
+<div class="section-head">
+  <div class="section-title">Product Inventory</div>
+  <a href="{{ url_for('add_product') }}" class="btn-accent">
+    <i class="fa-solid fa-plus me-2"></i>Add Product
+  </a>
+</div>
+
+<!-- Filters -->
+<div class="card-dark" style="margin-bottom:20px;padding:18px 24px;">
+  <form method="GET" style="display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;">
+    <div style="flex:1;min-width:200px;">
+      <label class="form-label-dark">Search</label>
+      <div class="search-wrap">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" name="search" value="{{ search }}" placeholder="Search by name or SKU…" class="form-control-dark"/>
+      </div>
+    </div>
+    <div style="min-width:160px;">
+      <label class="form-label-dark">Category</label>
+      <select name="category" class="form-control-dark">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+        <option value="{{ cat.category }}" {{ 'selected' if selected_cat==cat.category }}>{{ cat.category }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-accent" style="height:42px;">Filter</button>
+    <a href="{{ url_for('products') }}" class="btn-outline-accent" style="height:42px;display:flex;align-items:center;text-decoration:none;">Reset</a>
+    <a href="{{ url_for('export_products') }}" class="btn-outline-accent" style="height:42px;display:flex;align-items:center;text-decoration:none;">
+      <i class="fa-solid fa-file-csv me-2"></i>Export CSV
+    </a>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card-dark" style="padding:0;overflow:hidden;">
+  <table class="table-dark-custom">
+    <thead>
+      <tr>
+        <th>Product</th><th>SKU</th><th>Category</th>
+        <th>Stock</th><th>Price</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr>
+        <td>
+          <div style="font-weight:500;">{{ p.name }}</div>
+          {% if p.description %}<div style="font-size:0.73rem;color:var(--muted);">{{ p.description[:50] }}…</div>{% endif %}
+        </td>
+        <td style="color:var(--muted);font-family:monospace;font-size:0.82rem;">{{ p.sku }}</td>
+        <td><span style="background:rgba(108,99,255,0.1);color:#a0a0ff;padding:3px 10px;border-radius:20px;font-size:0.75rem;">{{ p.category }}</span></td>
+        <td>
+          <div style="font-weight:600;">{{ p.quantity }}</div>
+          <div style="font-size:0.72rem;color:var(--muted);">Min: {{ p.min_stock }}</div>
+        </td>
+        <td style="font-weight:600;">₹{{ "%.2f"|format(p.price) }}</td>
+        <td>
+          {% if p.quantity <= p.min_stock %}
+            <span class="badge-low"><i class="fa-solid fa-triangle-exclamation me-1"></i>Low Stock</span>
+          {% else %}
+            <span class="badge-ok"><i class="fa-solid fa-circle-check me-1"></i>In Stock</span>
+          {% endif %}
+        </td>
+        <td>
+          <div style="display:flex;gap:8px;">
+            <a href="{{ url_for('edit_product', pid=p.id) }}" class="btn-edit-soft"><i class="fa-solid fa-pen"></i> Edit</a>
+            <form method="POST" action="{{ url_for('delete_product', pid=p.id) }}" onsubmit="return confirm('Delete this product?')">
+              <button type="submit" class="btn-danger-soft"><i class="fa-solid fa-trash"></i> Del</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="text-align:center;padding:40px;color:var(--muted);">
+        <i class="fa-solid fa-box-open" style="font-size:2rem;display:block;margin-bottom:12px;"></i>
+        No products found. <a href="{{ url_for('add_product') }}" style="color:var(--accent);">Add one?</a>
+      </td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
