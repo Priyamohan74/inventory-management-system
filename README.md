@@ -1,5 +1,5 @@
 # 📦 InvenTrack — Inventory Management System
-> Full-stack Python Flask + SQLite project for LinkedIn/Resume
+> Full-stack Python Flask + SQLite project 
 
 ---
 
@@ -185,50 +185,6 @@ Password: admin123
 - product_form.html: reusable add/edit form
 - transactions.html: history table + live transaction form with AJAX price fetch
 - reports.html: business summary + top products table
-
----
-
-## 🛠️ Tech Stack (for LinkedIn/Resume)
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | Python, Flask |
-| Database | SQLite (via Python sqlite3) |
-| Frontend | HTML5, CSS3, JavaScript |
-| UI Framework | Bootstrap 5 |
-| Charts | Chart.js |
-| Icons | Font Awesome 6 |
-| Auth | Flask sessions |
-| Export | Python csv module |
-
----
-
-## 📝 How to Describe on LinkedIn
-
-**Project Title:**
-> InvenTrack — Inventory Management System
-
-**Description:**
-> Built a full-stack web application using Python Flask and SQLite for managing product inventory, sales, and purchase transactions. Features include user authentication, real-time dashboard with Chart.js analytics, low stock alerts, CSV export, and role-based access. Implemented complete CRUD operations with a responsive dark-themed UI.
-
-**Skills to tag:**
-Python · Flask · SQLite · HTML · CSS · JavaScript · Bootstrap · REST API · Web Development
-
----
-
-## ❓ Common Issues & Fixes
-
-**Problem:** `ModuleNotFoundError: No module named 'flask'`
-**Fix:** Make sure virtual environment is active: `venv\Scripts\activate`
-
-**Problem:** Port 5000 already in use
-**Fix:** Change port in app.py: `app.run(debug=True, port=5001)`
-
-**Problem:** Database not found
-**Fix:** The `instance/` folder must exist. Run: `mkdir instance`
-
-**Problem:** Templates not found
-**Fix:** Make sure all HTML files are inside the `templates/` folder
 
 ---
 
